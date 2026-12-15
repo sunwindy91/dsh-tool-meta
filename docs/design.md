@@ -40,10 +40,14 @@ skillwriter.writeSkill()                         ← 官方文件系统 seam
 下次会话：skill-filesystem 自动发现 → agent 自动带上这条教训（滋养）
    │
    ▼
-被复用后不再翻车 → updateSkill(successes+1) → audit("verify")
+同工具后续调用成功 → updateSkill(代表教训 successes+1) → audit("verify")
 ```
 
-**关键点**：`successes` 只在"这条教训被用上、且没有再次失败"时 +1；它不是"成功率分母"，而是一个**被验证次数**的计数。这一点在 `docs/observation.md` 里专门写了，避免被误读。
+**关键点**：宿主目前不告诉插件“这次调用到底加载了哪条 SKILL”。因此 `successes`
+是**工具级**计数：同工具成功后按 `successes → trials → created_at` 的确定性规则挑一条
+代表教训 +1；它既不是单条教训的成功次数，也不是成功率。v0.7.0 起
+`meta_status`/manifest 不再输出 `rate` 比值，只输出 `trials`/`successes` 与语义说明。
+观测期历史数据里的 `rate` 字段仅作为快照口径保留，见 `docs/observation.md`。
 
 ## 四、单一真相源与目录布局
 

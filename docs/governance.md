@@ -107,6 +107,9 @@ v0.4 增加一道**执行前**的硬闸门（`ctx.tools.guard`，同步、单调
 
 > 旧实现用目录读取顺序（等于随机）——同一个账本在不同机器上会给出不同数字，这是 v0.4.4 修掉的缺陷。
 
+> v0.7.0 起 `meta_status` / manifest 不再输出 `successes/trials` 比值（`rate`）；只保留原始
+> `trials`/`successes` 和 `ledger_definition`，避免被读成成功率。
+
 ### 2. 闸门声明是**一次性**的
 
 `meta_prepare` 的声明放行一次即失效（`gate:consume` 落账）。

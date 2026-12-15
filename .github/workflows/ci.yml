@@ -6,11 +6,11 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  unit:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["22", "24"]
+        node-version: ["22", "24", "26"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,12 +23,43 @@ jobs:
 
       - name: 语法检查（全部 JS 模块）
         run: |
-          for f in lib/*.js verify_plugin.mjs tools/observe.mjs tests/unit.mjs; do
+          for f in lib/*.js tests/*.mjs verify_plugin.mjs verify_release.mjs tools/*.mjs; do
             node --check "$f"
           done
 
       - name: 观测脚本可运行（写入临时目录，不污染仓库）
         run: META_SKILLS_DIR="$(mktemp -d)" node tools/observe.mjs
 
-# 说明：verify_plugin.mjs（全链路）需要能解析 peerDependency @deepseek-ai/dsh-tools，
-# 它在 DSH profile 内可用；干净 CI 环境无法提供，因此这里不跑，属预期（见 README 第二节）。
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 发布包与文档/版本一致性检查
+        run: node verify_release.mjs
+
+      - name: 1,000 技能规模性能基线
+        run: node tests/perf.mjs
+
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dsh-tools: ["0.2.2-rc.5", "0.3.0-rc.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 安装真实 @deepseek-ai/dsh-tools peer
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh-tools@${{ matrix.dsh-tools }}
+
+      - name: 全链路集成测试
+        run: node verify_plugin.mjs
+
+      - name: 7 个工具输出 schema 合同测试
+        run: node tests/contract.mjs

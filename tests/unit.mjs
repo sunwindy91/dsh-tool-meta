@@ -855,6 +855,18 @@ test("v0.6.7：failureMsgOf 能解析 v0.6.0 症状行（compact 才能按错误
   assert.match(msg, /file changed since it was read/);
 });
 
+// ---------- v0.7.0：账本不再暴露可被误读为成功率的 rate ----------
+test("v0.7.0：listSkills / parseSkillMeta / manifest 不再输出误导性的 rate", () => {
+  const vis = sw.listSkills().find((s) => s.id === "learn-vis-ok");
+  assert.ok(vis, "测试前置：learn-vis-ok 应存在");
+  assert.equal(Object.prototype.hasOwnProperty.call(vis, "rate"), false);
+  const md = fs.readFileSync(join(TMP, "learn-vis-ok", "SKILL.md"), "utf-8");
+  const meta = sw.parseSkillMeta(md, "learn-vis-ok");
+  assert.equal(Object.prototype.hasOwnProperty.call(meta, "rate"), false);
+  const manifest = sw.writeManifest();
+  assert.equal(manifest.skills.some((s) => Object.prototype.hasOwnProperty.call(s, "rate")), false);
+});
+
 console.log(cases.join("\n"));
 console.log(`\n${passed}/${cases.length} 通过`);
 if (process.exitCode) {

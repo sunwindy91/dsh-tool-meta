@@ -1,9 +1,16 @@
 {
   "name": "@sunwindy/dsh-tool-meta",
-  "version": "0.6.7",
-  "description": "自进化元认知引擎：观测 tools/result 成败 → 反思 → 自动沉淀 SKILL + 效果账本 → 滋养后续会话；并带「不可逆动作」前置闸门（删除 / 对外动作）与审计流水。零依赖、零私有格式。",
+  "version": "0.7.0",
+  "description": "自进化元认知引擎（研究原型；学习效果未经对照实验验证）：观测 tools/result 成败 → 反思 → 自动沉淀 SKILL + 效果账本 → 滋养后续会话；并带「不可逆动作」前置闸门（删除 / 对外动作）与审计流水。零依赖、零私有格式。",
   "type": "module",
   "main": "lib/index.js",
+  "scripts": {
+    "test": "node tests/unit.mjs",
+    "test:integration": "node verify_plugin.mjs && node tests/contract.mjs",
+    "test:perf": "node tests/perf.mjs",
+    "verify:release": "node verify_release.mjs",
+    "test:all": "npm test && npm run test:integration && npm run test:perf && npm run verify:release"
+  },
   "license": "MIT",
   "dependencies": {},
   "peerDependencies": {

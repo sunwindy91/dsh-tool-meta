@@ -2,6 +2,60 @@
 
 本项目遵循语义化版本。所有条目都是**真实发生过的改动**（含被自己的测试抓住的 bug）。
 
+## 0.7.0 — 2026-12-15
+
+### Changed（诚实指标）
+- **移除 `rate` 字段**：`meta_status`、`meta_search`、`meta_nourish`、manifest 与
+  `parseSkillMeta`/`listSkills` 不再输出 `successes/trials` 比值。`successes` 是工具级
+  成功计数（同工具成功后按确定性规则给代表教训 +1），不是单条教训被验证，更不是成功率；
+  继续暴露这个比值会误导读者。顶层 `rate_definition` 改为 `ledger_definition`，只描述
+  `trials`/`successes` 的真实语义。
+- README 标题/状态与 package 描述明确标注“研究原型；学习效果尚未经过对照实验验证”；
+  不再把“翻车 → 学习 → 不再翻车”叙事当作已证明的效果。
+
+### Added（系统化 QA 与发布门槛）
+- 新文档：
+  - `docs/qa-strategy.md`：G0–G5 目标层级、L0–L5 测试层级、oracle/测试目录/证据等级、
+    预登记对照实验协议与宿主升级 SOP。
+  - `docs/release-criteria.md`：R0–R4 发布阶段、硬性验收标准、缺陷分级、自用 canary
+    与社区/插件市场发布门槛、外部分发渠道及所需材料。
+- 新测试/检查：
+  - `tests/contract.mjs`：在真实 `@deepseek-ai/dsh-tools` 的 schema 校验器下逐个验证
+    7 个工具输出（含 `meta_claim` 冲突分支），并断言不再出现 `rate`。
+  - `tests/perf.mjs`：1,000 条 SKILL 的列举/检索/账本更新基线，带硬上限。
+  - `verify_release.mjs`：真实 `npm pack --dry-run` 文件白名单、版本/CHANGELOG/测试计数
+    一致性、零运行时依赖、peer/patch 检查、本机路径与明显密钥模式扫描。
+  - `package.json` 增加 `test` / `test:integration` / `test:perf` / `verify:release` /
+    `test:all` 脚本。
+- CI 更新：
+  - unit job：Node 22/24/26 跑零依赖单测；
+  - release job：`verify_release.mjs` + 性能基线；
+  - integration job：安装真实 `@deepseek-ai/dsh-tools` 并矩阵测试
+    `0.2.2-rc.5` 与 `0.3.0-rc.2`，跑 `verify_plugin.mjs` 与 `tests/contract.mjs`。
+
+### Docs
+- `docs/design.md`：修正 `successes` 的“被复用”叙述为工具级语义。
+- `docs/observation.md` / `docs/stability-and-impact.md`：标注历史数据的 `rate` 是快照口径，
+  并把本文档定位为历史讨论而非发布验收标准。
+
+### Verification
+- `node tests/unit.mjs` → **105/105 通过**（含“不再输出 rate”回归断言）。
+- `node verify_plugin.mjs` → `META_VERIFY_OK`；真实 peer 安装下分别用
+  `@deepseek-ai/dsh-tools@0.3.0-rc.2`、`0.2.2-rc.5` 通过。
+- `node tests/contract.mjs` → `META_CONTRACT_OK`（两个 peer 版本均通过）。
+- `node tests/perf.mjs` → 1,000 SKILL：列举 120–430ms（缓存冷热波动）、检索 100–140ms、
+  20 次 success 更新含 manifest 重写平均 85–115ms（`META_PERF_OK`，硬上限 2s/2s/1s）。
+- `node verify_release.mjs` → `META_RELEASE_OK`。
+- 真实 DSH `0.3.0-rc.2` 会话（运行版本仍是 v0.6.7；v0.7.0 待重启复验）：
+  `meta_status` 25/25 可见；`meta_search`/`meta_nourish`/`meta_compact(dry_run)`/
+  `meta_claim`/`meta_board` 调用成功；`meta_claim` 输出通过宿主校验。
+
+### Known limitations still open
+- 无预登记对照实验（G3 证据空缺）；`successes` 仍是工具级计数。
+- 每工具成功时更新代表教训并重写 manifest 会带来写放大（1,000 技能时约 85–115ms/次）；
+  批量/节流与自动维护尚未实现。
+- 真实宿主 E2E 仍主要手工；npm 未发布、市场元数据（locale/图标）未准备。
+
 ## 0.6.7 — 2026-12-15
 
 ### Added（可观测性）

@@ -1,8 +1,12 @@
 # dsh-tool-meta
 
-**A self-evolving metacognitive engine for [DSH](https://github.com/deepseek-ai/deepseek-harness) — it learns from its own tool failures, governs what it learns, and gates irreversible actions before they run.**
+**A research prototype of a self-evolving metacognitive engine for [DSH](https://github.com/deepseek-ai/deepseek-harness) — it learns from its own tool failures, governs what it learns, and gates irreversible actions before they run.**
 
-[中文主文档](README.md) · [Design notes](docs/design.md) · [Governance](docs/governance.md) · [Observation data](docs/observation.md) · [Unit tests (104/104)](tests/unit.mjs)
+> Status: the engineering invariants are tested, but the **learning-effect claim has not yet
+> been verified by a controlled experiment**. See [QA strategy](docs/qa-strategy.md) and
+> [release criteria](docs/release-criteria.md).
+
+[中文主文档](README.md) · [Design notes](docs/design.md) · [Governance](docs/governance.md) · [QA strategy](docs/qa-strategy.md) · [Release criteria](docs/release-criteria.md) · [Observation data](docs/observation.md) · [Unit tests (105/105)](tests/unit.mjs)
 
 ---
 
@@ -23,7 +27,7 @@ Then, after using it in production, one more thing became obvious — and it tur
 | Mechanism | Plain description | Implementation |
 |---|---|---|
 | **Variation** | A tool call fails → reflect → write down the lesson | `tools/result` event → rule-based `reflect()` → one `SKILL.md` per lesson |
-| **Selection** | Nice, but is the lesson any *good*? | Every recurrence bumps `trials`; every later success bumps `successes` → each lesson carries its own scoreboard |
+| **Selection** | Nice, but is the lesson any *good*? | Recurrences bump `trials`; later tool successes bump one deterministic representative lesson's `successes`. This is a **tool-level** signal, not a per-lesson success rate or proof of effect |
 | **Inheritance** | Next time, look up prior experience before starting | `meta_search` / `meta_nourish` (search the capability library before working) |
 | **Reproduction** | Don't write a loader — let the host adopt it | Official `skill-filesystem` discovery (single-level `<root>/<id>/SKILL.md`) |
 | **Governance** | Lessons must not rot, and must be undoable | Archive-not-delete, `pinned` refusal, append-only audit ledger, negative list (environment noise never precipitates) |
@@ -60,8 +64,11 @@ Then, after using it in production, one more thing became obvious — and it tur
 git clone https://github.com/sunwindy91/dsh-tool-meta
 cd dsh-tool-meta
 
-node tests/unit.mjs        # 104/104 · zero dependencies (Node built-ins only) → prints UNIT_OK
+node tests/unit.mjs        # 105/105 · zero dependencies (Node built-ins only) → prints UNIT_OK
 node verify_plugin.mjs     # full chain against a fake host context → prints META_VERIFY_OK
+node tests/contract.mjs    # requires the @deepseek-ai/dsh-tools peer; validates all 7 tool outputs
+node tests/perf.mjs        # 1,000-skill listing/search/ledger-update baseline
+node verify_release.mjs    # package whitelist, docs/version/test-count consistency, leak scan
 ```
 
 Install into a DSH profile as a plugin layer (see `cordis.patch.yml`). Environment variables: `META_SKILLS_DIR` (where lessons live, default `~/.dsh/skills`), `META_FAIL_THRESHOLD` (consecutive failures before precipitating, default 2), `META_LEDGER_TAG` (namespace for the ledger), plus the `META_GATE_*` switches above.
@@ -70,9 +77,11 @@ Install into a DSH profile as a plugin layer (see `cordis.patch.yml`). Environme
 
 ## Verification, not vibes
 
-- `tests/unit.mjs` — **104 assertions, zero dependencies**: reflection rules, threshold, negative list, ledger, archive/restore, gate (both directions), error-class normalisation, compaction, host-visible frontmatter checks, and the regression classes.
+- `tests/unit.mjs` — **105 assertions, zero dependencies**: reflection rules, threshold, negative list, ledger, archive/restore, gate (both directions), error-class normalisation, compaction, host-visible frontmatter checks, and the regression classes.
 - `verify_plugin.mjs` — full-chain run against a fake context: observation loop, threshold, single-level layout, provenance, ledger tags, manifest freshness, archive/restore, board CAS, gate (6 assertion classes), compaction.
+- `tests/contract.mjs` — validates all 7 tool outputs with the real `@deepseek-ai/dsh-tools` schema validator; `tests/perf.mjs` records scale baselines; `verify_release.mjs` checks the npm tarball and release hygiene.
 - `docs/observation.md` — **honest self-observation**: snapshots of the library over time, including skipped days and a flat stretch that is explicitly documented as **not** evidence of improvement (single machine, n = 13, no control group).
+- `docs/qa-strategy.md` / `docs/release-criteria.md` — quality goals, evidence grades, test matrix, release gates, and the path to community/plugin-market publication. No effect claim is allowed before a pre-registered controlled experiment.
 - Every claim in this README maps to a file you can run.
 
 ---
@@ -100,6 +109,7 @@ Two honest differences:
 - **Reflection is rule-templated**, not model-generated (the upgrade path is left open on purpose, so behaviour stays deterministic and testable).
 - **Compaction is manual** and conservative: it merges only generic lessons; specialised ones (collaboration conflicts, schema violations, unknown tools) are never auto-merged — the same failure class does not imply the same advice.
 - **Single machine, small n.** The observation data is one developer's machine. Treat the trend lines as instrumentation, not evidence.
+- **No controlled efficacy evidence yet.** `successes` is a tool-level counter; the README does not claim that lessons improve first-try success until a pre-registered A/B evaluation supports it.
 
 ---
 

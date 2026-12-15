@@ -1,17 +1,22 @@
-# dsh-tool-meta · 自进化元认知引擎
+# dsh-tool-meta · 自进化元认知引擎（研究原型）
+
+> 状态：工程不变量有测试锁定，但**学习效果尚未经过对照实验验证**。
+> 质量策略与证据分级见 [`docs/qa-strategy.md`](docs/qa-strategy.md)，
+> 发布门槛见 [`docs/release-criteria.md`](docs/release-criteria.md)。
 
 > 观测 agent 的工具调用失败 → 反思 → **自动沉淀成 SKILL** → 下次会话自动带上（滋养）。
 > 全链路跑在 DSH 官方接口上：`tools/result` 事件 + SKILL 文件系统，**零私有格式**。
 
 > **English summary: [README.en.md](README.en.md)** — what it does, the gate in one table, how to verify it, related work (Ratchet / Permit0) and known limitations.
 
-[![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-104%2F104-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-105%2F105-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## 一句话
 
 agent 每次"翻车"（工具调用失败）达到阈值（同签名连续 2 次）才会被记录、反思成方法论，写成
-`~/.dsh/skills/<id>/SKILL.md`（单级布局，官方 skill-filesystem 自动发现）——**下次自动用上**；
-环境性失败（缺凭据 / 沙箱策略拒绝等）**永不沉淀**。可演示：**翻车 → 学习 → 不再翻车**。
+`~/.dsh/skills/<id>/SKILL.md`（单级布局，官方 skill-filesystem 自动发现）——下次会话可见；
+环境性失败（缺凭据 / 沙箱策略拒绝等）永不沉淀。可演示：**翻车 → 学习 → 下次可见**；
+但“是否真的降低复发/提高首次成功率”必须由预登记对照实验回答，见 QA 文档。
 
 ## 闭环（官方 seam 全映射）
 
@@ -30,10 +35,10 @@ agent 每次"翻车"（工具调用失败）达到阈值（同签名连续 2 次
 
 ```bash
 git clone <this-repo> && cd dsh-tool-meta
-node tests/unit.mjs        # 期望 UNIT_OK（104/104）
+node tests/unit.mjs        # 期望 UNIT_OK（105/105）
 ```
 
-`tests/unit.mjs` **只用 Node 内置模块**，不依赖 DSH，任何干净环境都能跑（104 项）。它断言的是本项目的**治理承诺**：
+`tests/unit.mjs` **只用 Node 内置模块**，不依赖 DSH，任何干净环境都能跑（105 项）。它断言的是本项目的**治理承诺**：
 
 - 负向清单：缺凭据 / 沙箱拒绝 / 命令不存在 → **不沉淀**
 - 分类：UNKNOWN_TOOL / TOOL_OUTPUT_ERROR / 协作冲突 / 通用兜底
@@ -48,6 +53,9 @@ node tests/unit.mjs        # 期望 UNIT_OK（104/104）
 
 ```bash
 node verify_plugin.mjs     # 期望 META_VERIFY_OK（全链路：7 工具注册 + 阈值 + 账本 + 归档 + manifest）
+node tests/contract.mjs    # 需 peer 依赖；真实 DSH schema 校验器逐个验证 7 个工具输出
+node tests/perf.mjs        # 1,000 技能规模下的列举/搜索/账本更新基线
+node verify_release.mjs    # 发布包白名单、版本/文档/测试计数一致性、本地路径/敏感串扫描
 ```
 
 **依赖说明（干净环境必读）**：唯一外部依赖是 peerDependency `@deepseek-ai/dsh-tools`（`dependencies` 为空）。
@@ -59,6 +67,8 @@ New-Item -ItemType Junction -Path node_modules -Target "<DSH 安装根>\node_mod
 # 或 pnpm/npm link @deepseek-ai/dsh-tools
 ```
 **未做此准备时报 `ERR_MODULE_NOT_FOUND` 属预期，不是插件缺陷。**
+
+准备好 peer 后，`npm run test:all` 会依次跑 unit、integration、perf 与 release 检查。
 
 ## 三、安装（link 进 DSH profile）
 
@@ -95,6 +105,9 @@ New-Item -ItemType Junction -Path node_modules -Target "<DSH 安装根>\node_mod
 也可能是"那几天没走到会触发的路径"——**两者无法区分**。完整的数据缺陷（早期 schema 缺字段、
 `successes/trials` 不是成功率、4 天跳跑）与结论边界写在 [`docs/observation.md`](docs/observation.md)。
 
+> v0.7.0 起 `meta_status` 与 `manifest` 不再输出会被误读为成功率的 `rate`；只保留
+> `trials`/`successes` 与明确语义说明。历史快照里的 `rate` 字段仅作为观测口径保留。
+
 ## 五点五、高危动作闸门（v0.4 新增）
 
 **为什么加**：本插件原本只从 `tools/result` 的**失败**中学习。但有一类错误**没有失败信号**——
@@ -126,8 +139,20 @@ New-Item -ItemType Junction -Path node_modules -Target "<DSH 安装根>\node_mod
 - [`docs/design.md`](docs/design.md) — 四个算子的设计、数据流、单级布局的代价、**明确的 Non-goals 与已知局限**
 - [`docs/governance.md`](docs/governance.md) — 写入闸门 / 可追溯 / 归档不删 / CAS 并发 / 隐私边界（每条都对应可跑断言）
 - [`docs/observation.md`](docs/observation.md) — 13 次快照的如实转录 + **三个必须一起读的数据缺陷**
+- [`docs/qa-strategy.md`](docs/qa-strategy.md) — 质量目标（G0–G5）、测试层级/方法、测试目录与效果评估协议
+- [`docs/release-criteria.md`](docs/release-criteria.md) — 发布阶段 R0–R4、硬性验收标准、缺陷等级与官方社区/插件市场路径
 
-## 七、与生态的差异
+## 七、质量与验收
+
+- 测试逻辑/方法/证据分级：[`docs/qa-strategy.md`](docs/qa-strategy.md)
+- 发布门槛与官方社区/插件市场路径：[`docs/release-criteria.md`](docs/release-criteria.md)
+- 当前证据：105 条零依赖单测、真实 `@deepseek-ai/dsh-tools` 输出 schema 合同测试、
+  1,000 技能规模性能基线、发布包检查；真实宿主 0.3.0-rc.2 的 7 工具/loader 冒烟在
+  v0.6.7 会话中完成，v0.7.0 待重启复验。
+- **尚无预登记对照实验，不宣称“学习效果”**；对外发布（npm、GitHub topic/Release、
+  社区/市场提交）需要维护者明确确认。
+
+## 八、与生态的差异
 
 "自进化/记忆"是热门方向，常见做法是自建一套记忆格式与检索。本项目的取舍不同：
 **只跑官方接口，产物是标准 SKILL 文件**——因此可被官方发现机制直接滋养、可被 `git diff` 审计、可被删除即失效。
