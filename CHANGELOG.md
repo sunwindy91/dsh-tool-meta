@@ -2,6 +2,19 @@
 
 本项目遵循语义化版本。所有条目都是**真实发生过的改动**（含被自己的测试抓住的 bug）。
 
+## 0.6.6 — 2026-12-15
+
+### Fixed（YAML 回归：所有新沉淀教训被宿主静默忽略）
+- **description 重新加引号**：v0.6.0 为消除双引号把 description 改成裸标量，但描述以 `[` 开头被 YAML 当作 flow sequence，2026-10-10 之后沉淀的 8 条教训 frontmatter 全部非法，DSH skill loader 只写 warn 并静默忽略（`invalid YAML frontmatter`）。现在用 `JSON.stringify(...)` 输出双引号标量。
+- `parseSkillMeta` 增加 YAML 单行标量解码：写端有引号后，读端必须剥掉，否则 title/triggers 会带引号（老条目此前已有此脏读）。
+- **测试补上了真正的解析往返断言**：`tests/unit.mjs` 现在要求 description 可被 `JSON.parse` 成字符串、不以未加引号的 `[` 开头、parseSkillMeta 读回的 title 不带引号。共 100 项。
+- 新增 `tools/fix-frontmatter.mjs`：修复存量 SKILL.md（先备份到 `.archive/frontmatter-fix-<时间>/`，不改 id / 账本 / 正文）。本次修复本机 8 条自动教训 + `oss-review-fidelity`，并用宿主同款 `yaml` 解析器验证 29/29 全部可加载。
+
+### Verification
+- `node tests/unit.mjs` → **100/100 通过**
+- `node verify_plugin.mjs` → `META_VERIFY_OK`
+- 存量修复后：`valid 29 / invalid 0`（修复前 valid 20 / invalid 9）
+
 ## 0.6.5 — 2026-10-15
 
 ### Fixed（授权卫生：手写声明默认也会过期）

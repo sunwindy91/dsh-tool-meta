@@ -636,16 +636,21 @@ test("v0.6.0：未归类条目必须诚实标注（不编根因）", () => {
   assert.ok(/不含诊断/.test(r.body), "未归类条目应说明它不含诊断");
 });
 
-test("v0.6.0：落盘的 description 含「何时看」（模型据此判断要不要加载）", () => {
+test("v0.6.0/v0.6.6：落盘的 description 含「何时看」且为合法 YAML 标量", () => {
   const dir = sw.skillsDir();   // 测试已在 import 前把 META_SKILLS_DIR 指向隔离目录
   {
     const skill = reflect({ name: "edit" }, { error: { message: "file changed since it was read" } });
     sw.writeSkill({ ...skill, id: "learn-desc-test" });
     const md = readFileSync(join(dir, "learn-desc-test", "SKILL.md"), "utf8");
-    const desc = (md.match(/^description:\s*(.*)$/m) || [])[1] || "";
+    const raw = (md.match(/^description:\s*(.*)$/m) || [])[1] || "";
+    let desc;
+    try { desc = JSON.parse(raw); } catch { assert.fail("description 必须是合法的 YAML/JSON 双引号标量（否则宿主静默忽略）: " + raw); }
+    assert.equal(typeof desc, "string");
     assert.ok(/何时看：/.test(desc), "描述应含何时看：" + desc);
     assert.ok(/Triggers:/.test(desc), "描述仍含 Triggers（检索依赖它）");
-    assert.ok(!/"/.test(desc), "描述里不得残留双引号（会破坏 frontmatter 解析）");
+    assert.ok(!raw.startsWith("["), "不得以未加引号的 [ 开头（会被 YAML 当成 flow sequence）");
+    const meta = sw.parseSkillMeta(md, "learn-desc-test");
+    assert.ok(!meta.title.startsWith('"'), "parseSkillMeta 应剥掉引号，实际 title=" + meta.title);
   }
 });
 
