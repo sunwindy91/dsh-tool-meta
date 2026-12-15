@@ -134,7 +134,7 @@
 | C-02 | 每个工具的输出通过真实 `@deepseek-ai/dsh-tools` 校验器 | 真实 peer + `validateJsonSchemaValue` | ✅ |
 | C-03 | 合法 SKILL 被官方 loader 解析且可见；非法 frontmatter 显式标记 | 宿主 loader + `host_visible` | ✅/🟡 |
 | C-04 | 新落盘教训在一个刷新周期内进入技能目录 | 真实 DSH E2E | 🟡（手工，待脚本化） |
-| C-05 | 目标/代表旧版本（0.3.0-rc.2、0.2.2-rc.5）实测加载；peer 宽区间风险已记录 | CI + 真实宿主日志 | 🧪（本机两版本通过；GitHub CI 待实跑） |
+| C-05 | 目标/代表旧版本（0.3.0-rc.2、0.2.2-rc.5）实测加载；peer 宽区间风险已记录 | CI + 真实宿主日志 | ✅（GitHub Actions run 49521799152；Node 22/24/26 + 两 peer 全绿） |
 | C-06 | 工具输入 schema 校验与错误路径 | 真实 peer validateArgs | ⏳ |
 
 ### 功能与治理不变量（F）

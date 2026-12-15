@@ -6,6 +6,8 @@
 > been verified by a controlled experiment**. See [QA strategy](docs/qa-strategy.md) and
 > [release criteria](docs/release-criteria.md).
 
+[![CI](https://github.com/sunwindy91/dsh-tool-meta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sunwindy91/dsh-tool-meta/actions/workflows/ci.yml)
+
 [中文主文档](README.md) · [Design notes](docs/design.md) · [Governance](docs/governance.md) · [QA strategy](docs/qa-strategy.md) · [Release criteria](docs/release-criteria.md) · [Observation data](docs/observation.md) · [Unit tests (105/105)](tests/unit.mjs)
 
 ---
@@ -80,6 +82,7 @@ Install into a DSH profile as a plugin layer (see `cordis.patch.yml`). Environme
 - `tests/unit.mjs` — **105 assertions, zero dependencies**: reflection rules, threshold, negative list, ledger, archive/restore, gate (both directions), error-class normalisation, compaction, host-visible frontmatter checks, and the regression classes.
 - `verify_plugin.mjs` — full-chain run against a fake context: observation loop, threshold, single-level layout, provenance, ledger tags, manifest freshness, archive/restore, board CAS, gate (6 assertion classes), compaction.
 - `tests/contract.mjs` — validates all 7 tool outputs with the real `@deepseek-ai/dsh-tools` schema validator; `tests/perf.mjs` records scale baselines; `verify_release.mjs` checks the npm tarball and release hygiene.
+- CI is green in [run 49521799152](https://github.com/sunwindy91/dsh-tool-meta/actions/runs/49521799152) on Node 22/24/26 plus integration with real `@deepseek-ai/dsh-tools` 0.2.2-rc.5 and 0.3.0-rc.2. A real DSH 0.3.0-rc.2 session loaded v0.7.0 through a profile HMR reload; 25/25 skills are visible and `meta_status` no longer exposes `rate`.
 - `docs/observation.md` — **honest self-observation**: snapshots of the library over time, including skipped days and a flat stretch that is explicitly documented as **not** evidence of improvement (single machine, n = 13, no control group).
 - `docs/qa-strategy.md` / `docs/release-criteria.md` — quality goals, evidence grades, test matrix, release gates, and the path to community/plugin-market publication. No effect claim is allowed before a pre-registered controlled experiment.
 - Every claim in this README maps to a file you can run.

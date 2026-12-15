@@ -46,9 +46,11 @@
 - `node tests/perf.mjs` → 1,000 SKILL：列举 120–430ms（缓存冷热波动）、检索 100–140ms、
   20 次 success 更新含 manifest 重写平均 85–115ms（`META_PERF_OK`，硬上限 2s/2s/1s）。
 - `node verify_release.mjs` → `META_RELEASE_OK`。
-- 真实 DSH `0.3.0-rc.2` 会话（运行版本仍是 v0.6.7；v0.7.0 待重启复验）：
-  `meta_status` 25/25 可见；`meta_search`/`meta_nourish`/`meta_compact(dry_run)`/
-  `meta_claim`/`meta_board` 调用成功；`meta_claim` 输出通过宿主校验。
+- GitHub Actions [run 49521799152](https://github.com/sunwindy91/dsh-tool-meta/actions/runs/49521799152)：
+  unit（Node 22/24/26）、release、integration（真实 peer 0.2.2-rc.5/0.3.0-rc.2）6/6 全部成功。
+- 真实 DSH `0.3.0-rc.2` 会话中，v0.7.0 经 profile HMR 重载加载：`meta_status` 25/25 可见、
+  返回 `ledger_definition` 且不再输出 `rate`；`meta_search`/`meta_nourish`/`meta_claim`/
+  `meta_board`/`meta_compact(dry_run)` 调用成功；v0.6.7 会话此前已验证 7 工具与 `meta_claim` 宿主校验。
 
 ### Known limitations still open
 - 无预登记对照实验（G3 证据空缺）；`successes` 仍是工具级计数。

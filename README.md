@@ -9,7 +9,7 @@
 
 > **English summary: [README.en.md](README.en.md)** — what it does, the gate in one table, how to verify it, related work (Ratchet / Permit0) and known limitations.
 
-[![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-105%2F105-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![CI](https://github.com/sunwindy91/dsh-tool-meta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sunwindy91/dsh-tool-meta/actions/workflows/ci.yml) [![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-105%2F105-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## 一句话
 
@@ -146,9 +146,10 @@ New-Item -ItemType Junction -Path node_modules -Target "<DSH 安装根>\node_mod
 
 - 测试逻辑/方法/证据分级：[`docs/qa-strategy.md`](docs/qa-strategy.md)
 - 发布门槛与官方社区/插件市场路径：[`docs/release-criteria.md`](docs/release-criteria.md)
-- 当前证据：105 条零依赖单测、真实 `@deepseek-ai/dsh-tools` 输出 schema 合同测试、
-  1,000 技能规模性能基线、发布包检查；真实宿主 0.3.0-rc.2 的 7 工具/loader 冒烟在
-  v0.6.7 会话中完成，v0.7.0 待重启复验。
+- 当前证据：105 条零依赖单测；[GitHub Actions run 49521799152](https://github.com/sunwindy91/dsh-tool-meta/actions/runs/49521799152)
+  全绿（unit Node 22/24/26、release、integration 真实 peer 0.2.2-rc.5/0.3.0-rc.2）；
+  真实 DSH 0.3.0-rc.2 会话中 v0.7.0 已通过 profile HMR 重载加载，25/25 技能可见且
+  `meta_status` 不再输出 `rate`；干净 profile 安装仍待脚本化。
 - **尚无预登记对照实验，不宣称“学习效果”**；对外发布（npm、GitHub topic/Release、
   社区/市场提交）需要维护者明确确认。
 

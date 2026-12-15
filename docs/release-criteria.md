@@ -174,11 +174,12 @@ Gate 是逐级推进的，不能用高级别市场曝光反推低级别证据已
   20 次 success 更新（每次重写 manifest）平均 85–115ms，满足硬上限；
 - `verify_release.mjs` → `META_RELEASE_OK`；当前 npm pack 19 个文件，
   packed 约 85–86KB / unpacked 约 206KB（2026-12-15 本机读数）；
-- 真实 DSH `0.3.0-rc.2` + Node `24.24.0` 会话中（当前运行版本仍为 v0.6.7）插件加载，
-  25/25 技能可见；7 个工具已注册，`meta_claim` 等调用成功且输出通过宿主校验；
-  v0.7.0 需要重启/干净 profile 后复验真实宿主加载（本轮输出变更已由真实 peer 合同测试覆盖）；
-- CI 配置已改为 unit（Node 22/24/26）、release、integration（真实 peer × 2 版本）
-  三个 job；**尚未在 GitHub Actions 实际跑绿**。
+- 真实 DSH `0.3.0-rc.2` + Node `24.24.0` 会话中 v0.7.0 曾通过 profile HMR 重载加载：
+  `meta_status` 25/25 可见、改用 `ledger_definition` 且不再输出 `rate`；
+  `meta_search`/`meta_nourish`/`meta_claim`/`meta_board`/`meta_compact(dry_run)` 调用成功；
+  干净 profile 安装仍待自动化；
+- GitHub Actions [run 49521799152](https://github.com/sunwindy91/dsh-tool-meta/actions/runs/49521799152)
+  全绿：unit（Node 22/24/26）、release、integration（真实 peer `0.2.2-rc.5`、`0.3.0-rc.2`），6/6 job。
 
 仍未达标/待补（进入 R2/R3 前必须处理或明确接受）：
 
@@ -190,13 +191,13 @@ Gate 是逐级推进的，不能用高级别市场曝光反推低级别证据已
 - locale/图标等市场展示元数据与完整兼容矩阵未整理；
 - 并发写、损坏恢复、权限/磁盘失败注入尚未形成自动化测试。
 
-**Gate 判断**：工程证据已从“早期原型”推进到可提交 QA 候选，但 CI 实跑、真实宿主机
-安装验证、稳定窗口和效果证据仍未完成，**尚未达到社区预览/插件市场发布门槛**。
+**Gate 判断**：CI 实跑与 v0.7.0 真机加载已完成，工程证据进一步推进；但干净 profile 安装、
+自用 canary、稳定窗口和效果证据仍未完成，**尚未达到社区预览/插件市场发布门槛**。
 **不**执行任何对外发布动作，除非用户另行确认。
 
 ## 7. 建议的迭代顺序（非承诺）
 
-1. **v0.7.x hardening**：让 GitHub CI 实跑变绿；把干净 profile 的真实 DSH 安装/启动/7 工具
+1. **v0.7.x hardening**：CI 已实跑变绿；把干净 profile 的真实 DSH 安装/启动/7 工具
    冒烟固化为脚本；补并发写、损坏恢复、权限失败测试。先不加新功能。
 2. **v0.8 G2（可成长）**：库健康观测、环境噪音过滤（带“不误杀可学习失败”的反向测试）、
    可选自动维护/有界库，以及 success 账本写入的批量/节流（解决写放大）；保留所有归档/
