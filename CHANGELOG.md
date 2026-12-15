@@ -2,6 +2,26 @@
 
 本项目遵循语义化版本。所有条目都是**真实发生过的改动**（含被自己的测试抓住的 bug）。
 
+## 0.6.7 — 2026-12-15
+
+### Added（可观测性）
+- `frontmatterHealth(md)` / `host_visible`：用轻量校验识别"DSH 会不会加载这条 SKILL"（name 合法、description 是安全 YAML 标量），
+  写进 `listSkills` / `parseSkillMeta` / `manifest`；`meta_status` 新增 `visible_count`、`hidden_count`、每条 `host_visible`、`rate_definition`。
+  `meta_search` / `meta_nourish` 返回的每条也带 `host_visible`。校验只覆盖我们真实遇到过的形态，但能让"不合法的条目"不再静默消失。
+- 测试新增 4 项：合法技能 `host_visible=true`、未加引号 `[` 开头 `host_visible=false`、`failureMsgOf` 能解析 v0.6.0 症状行、重复 compact 保留历史 `merged_from`。
+
+### Fixed
+- `failureMsgOf` 补上 v0.6.0 新正文格式（`## 症状` → `- 调用 \`tool\` 失败：…`）的解析；
+  此前它只认 `失败信息：`/`曾失败：`，导致 `meta_compact` 在没有失败文本时无法按错误类去重（会错误并组）。
+- `compactSkills` 现在合并新旧 `merged_from`，重复整理不会覆盖历史来源（先前的 canonical 已合并过的条目会被静默丢掉）。
+- 工具注册只执行一次：同一宿主里 `ctx.inject` 与 `ctx.get("tools")` 都能拿到服务时，不再重复注册 7 个 `meta_*` 工具。
+  `verify_plugin.mjs` 增加 `tools unique` 断言。
+
+### Verification
+- `node tests/unit.mjs` → **104/104 通过**
+- `node verify_plugin.mjs` → `META_VERIFY_OK`（tools unique: true；host_visible all: true）
+- 存量 29 条技能：`host_visible 29/29`；`meta_compact --dry-run` 正确识别 3 组重复（edit 2 组、web_fetch 1 组）。
+
 ## 0.6.6 — 2026-12-15
 
 ### Fixed（YAML 回归：所有新沉淀教训被宿主静默忽略）

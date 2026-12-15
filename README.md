@@ -5,7 +5,7 @@
 
 > **English summary: [README.en.md](README.en.md)** — what it does, the gate in one table, how to verify it, related work (Ratchet / Permit0) and known limitations.
 
-[![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-100%2F100-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![verify](https://img.shields.io/badge/verify-META__VERIFY__OK-brightgreen)](#二验证) [![unit](https://img.shields.io/badge/unit%20tests-104%2F104-brightgreen)](tests/unit.mjs) [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## 一句话
 
@@ -30,10 +30,10 @@ agent 每次"翻车"（工具调用失败）达到阈值（同签名连续 2 次
 
 ```bash
 git clone <this-repo> && cd dsh-tool-meta
-node tests/unit.mjs        # 期望 UNIT_OK（100/100）
+node tests/unit.mjs        # 期望 UNIT_OK（104/104）
 ```
 
-`tests/unit.mjs` **只用 Node 内置模块**，不依赖 DSH，任何干净环境都能跑（100 项）。它断言的是本项目的**治理承诺**：
+`tests/unit.mjs` **只用 Node 内置模块**，不依赖 DSH，任何干净环境都能跑（104 项）。它断言的是本项目的**治理承诺**：
 
 - 负向清单：缺凭据 / 沙箱拒绝 / 命令不存在 → **不沉淀**
 - 分类：UNKNOWN_TOOL / TOOL_OUTPUT_ERROR / 协作冲突 / 通用兜底
@@ -42,6 +42,7 @@ node tests/unit.mjs        # 期望 UNIT_OK（100/100）
 - 审计流水 `.audit/ledger.jsonl`（`precipitate`/`recur`/`verify`/`archive`/`restore` + UTC 时间戳 + `ledger_tag`）
 - **归档而非删除**（可恢复）、`pinned` 技能拒绝归档
 - **高危动作闸门**：通配符删除一律拒绝；受保护路径（能力盘/审计流水）拒绝；显式删除需先声明目标；代码型批量删除需声明 `scope + 预期条数 + 备份哈希`；`META_GATE=off` 可整体关闭
+- **宿主可见性**（v0.6.7）：`frontmatterHealth` 识别非法 frontmatter；`meta_status` 报告 `visible_count`/`hidden_count` 与每条 `host_visible`，不再让坏条目静默消失
 
 ## 二、验证
 

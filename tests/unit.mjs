@@ -303,6 +303,18 @@ test("去碎片化：专类教训（collab）不参与自动合并", () => {
   assert.ok(rep.merged.every((m) => !m.merged_from.some((i) => i.startsWith("learn-collab-"))), "合并来源里不应出现专类教训");
 });
 
+// ---------- v0.6.7：重复 compact 保留历史 merged_from + 新旧正文都可解析 ----------
+test("v0.6.7：重复 compact 不覆盖历史 merged_from（新旧正文格式混合也能合并）", () => {
+  sw.writeSkill({
+    id: "learn-aaaaaaaaaaaa-333333333333", tool: "edit",
+    title: "调用「edit」失败", triggers: ["edit", "失败"],
+    body: "## 症状\n- 调用 \`edit\` 失败：EIO: ReplaceFileW failed on /c/three.md",
+  });
+  sw.compactSkills();
+  const md = fs.readFileSync(path.join(TMP, "learn-aaaaaaaaaaaa-111111111111", "SKILL.md"), "utf-8");
+  assert.match(md, /merged_from: \[.*222222222222.*333333333333.*\]/, "历史 merged_from 被覆盖: " + md.slice(0, 240));
+});
+
 // ---------- 七、v0.4.4 缺陷回归（先红后绿） ----------
 // 缺陷 1（旧）：成功加分是"该工具的第一条教训"（readdir 顺序）= 随机 → 账本不可复现。
 // 修复：抽成纯函数 pickRepresentative（successes 高 → trials 高 → 创建早），并单测它。
@@ -814,6 +826,33 @@ test("v0.6.5：不带 created_at 的声明按原样处理（兼容手工书写�
   withDeclRow({ id: "d-no-ts", action: "publish", target: "origin/main", precondition: "手工声明" }, (g) => {
     assert.equal(g.evaluate({ name: "pwsh", arguments: { command: "git push origin main" } }), undefined);
   });
+});
+
+// ---------- v0.6.7：host_visible / failureMsgOf 回归 ----------
+test("v0.6.7：合法技能 host_visible=true（写入端 JSON 引号）", () => {
+  const skill = reflect({ name: "edit" }, { error: { message: "file changed since it was read" } });
+  const res = sw.writeSkill({ ...skill, id: "learn-vis-ok" });
+  const md = readFileSync(res.file, "utf-8");
+  assert.equal(sw.frontmatterHealth(md).ok, true);
+  assert.equal(sw.parseSkillMeta(md, "learn-vis-ok").host_visible, true);
+  const listed = sw.listSkills().find((s) => s.id === "learn-vis-ok");
+  assert.equal(listed && listed.host_visible, true);
+});
+test("v0.6.7：未加引号的 [ 开头 description → host_visible=false（不再静默丢）", () => {
+  const dir = join(TMP, "learn-hidden-test");
+  mkdirSync(dir, { recursive: true });
+  const md = "---\nname: learn-hidden-test\ndescription: [bad] 未加引号\ntrials: 0\nsuccesses: 0\n---\n\n# x\n";
+  writeFileSync(join(dir, "SKILL.md"), md, "utf-8");
+  assert.equal(sw.frontmatterHealth(md).ok, false);
+  assert.equal(sw.parseSkillMeta(md, "learn-hidden-test").host_visible, false);
+  const listed = sw.listSkills().find((s) => s.id === "learn-hidden-test");
+  assert.equal(listed && listed.host_visible, false);
+});
+test("v0.6.7：failureMsgOf 能解析 v0.6.0 症状行（compact 才能按错误类分组）", () => {
+  const skill = reflect({ name: "edit" }, { error: { message: "file changed since it was read" } });
+  sw.writeSkill({ ...skill, id: "learn-failmsg-test" });
+  const msg = sw.failureMsgOf("learn-failmsg-test");
+  assert.match(msg, /file changed since it was read/);
 });
 
 console.log(cases.join("\n"));

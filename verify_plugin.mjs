@@ -60,7 +60,10 @@ await fire("env_tool", {}, true, ENV_ERR);
 const { listSkills, searchSkills, archiveSkill, restoreSkill } = await import("./lib/skillwriter.js");
 
 const learned = listSkills();
+const hostVisibleOk = learned.every((s) => s.host_visible === true);
+const toolsUnique = registered.length === new Set(registered).size && registered.length === 7;
 console.log("SKILL count:", learned.length, "(负向豁免后应仍为 3)");
+console.log("tools unique:", toolsUnique, "| host_visible all:", hostVisibleOk);
 const unknown = learned.find((s) => s.id.startsWith("learn-unknown-tool-"));
 const output = learned.find((s) => s.id.startsWith("learn-output-schema-"));
 const collab = learned.find((s) => s.id.startsWith("learn-collab-"));
@@ -151,6 +154,7 @@ console.log("去碎片化:", compactOk, "| 合并组:", compactRep.groups_merged
 
 const ok =
   __test.observers.length === 1 &&
+  toolsUnique && hostVisibleOk &&
   registered.includes("meta_status") &&
   registered.includes("meta_search") &&
   registered.includes("meta_nourish") &&
